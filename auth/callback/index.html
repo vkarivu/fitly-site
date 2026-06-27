@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fitly Email Confirmation</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font: 18px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #16352a;
+      background: linear-gradient(135deg, #f4fff8, #f8f6ff);
+      padding: 24px;
+    }
+    .card {
+      width: min(680px, 100%);
+      background: white;
+      padding: 34px;
+      border-radius: 26px;
+      box-shadow: 0 16px 55px rgba(7, 95, 69, .12);
+      text-align: center;
+    }
+    h1 { margin: 0 0 12px; color: #075f45; line-height: 1.15; }
+    p { color: #557066; }
+    .success { color: #20a85d; }
+    .error { color: #d13b3b; }
+    a, button {
+      display: inline-block;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 20px;
+      background: #20c76a;
+      color: white;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .secondary { background: #edf6f1; color: #087c59; margin-left: 8px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1 id="title">Checking your Fitly link…</h1>
+    <p id="message">One moment.</p>
+    <a id="openApp" href="fitly://auth-callback" style="display:none">Open Fitly</a>
+    <a class="secondary" href="../../">Fitly website</a>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const error = params.get("error_description") || hash.get("error_description") || params.get("error") || hash.get("error");
+    const hasToken = hash.get("access_token") || params.get("token_hash") || params.get("type") === "signup";
+    const title = document.getElementById("title");
+    const message = document.getElementById("message");
+    const openApp = document.getElementById("openApp");
+
+    if (error) {
+      title.textContent = "This Fitly email link did not work";
+      title.className = "error";
+      message.textContent = error + ". Open Fitly and request a fresh sign-in or confirmation email.";
+    } else {
+      title.textContent = "Email confirmed";
+      title.className = "success";
+      message.textContent = "You can return to Fitly and sign in with your email and password.";
+      openApp.style.display = "inline-block";
+    }
+
+    if (window.location.hash) {
+      history.replaceState(null, document.title, window.location.pathname + window.location.search);
+    }
+  </script>
+</body>
+</html>
